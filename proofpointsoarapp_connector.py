@@ -55,7 +55,12 @@ class ProofpointSoarAppConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -80,14 +85,21 @@ class ProofpointSoarAppConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -124,7 +136,11 @@ class ProofpointSoarAppConnector(BaseConnector):
     def _generate_new_access_token(self, action_result, test_connectivity=False):
         """This function is used to generate new access token using the code obtained on authorization."""
 
-        payload = {"grant_type": "client_credentials", "client_id": self._client_id, "client_secret": self._client_secret}
+        payload = {
+            "grant_type": "client_credentials",
+            "client_id": self._client_id,
+            "client_secret": self._client_secret,
+        }
 
         ret_val, resp_json = self._make_rest_call(
             action_result=action_result,
@@ -142,7 +158,9 @@ class ProofpointSoarAppConnector(BaseConnector):
         try:
             self._access_token = resp_json["access_token"]
         except (KeyError, TypeError):
-            return action_result.set_status(phantom.APP_ERROR, "The token endpoint response did not contain an access token")
+            return action_result.set_status(
+                phantom.APP_ERROR, "The token endpoint response did not contain an access token"
+            )
 
         self.save_progress("Token generated.")
 
@@ -150,13 +168,23 @@ class ProofpointSoarAppConnector(BaseConnector):
             encrypted_token = encryption_helper.encrypt(self._access_token, self.get_asset_id())
         except Exception:
             self._access_token = None
-            return action_result.set_status(phantom.APP_ERROR, "Unable to encrypt the generated access token")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Unable to encrypt the generated access token"
+            )
 
         self._state["access_token"] = encrypted_token
 
         return phantom.APP_SUCCESS
 
-    def _make_rest_call(self, url, action_result, test_connectivity=False, token_generating_call=True, method="get", **kwargs):
+    def _make_rest_call(
+        self,
+        url,
+        action_result,
+        test_connectivity=False,
+        token_generating_call=True,
+        method="get",
+        **kwargs,
+    ):
         # **kwargs can be any additional parameters that requests.request accepts
 
         config = self.get_config()
@@ -167,16 +195,25 @@ class ProofpointSoarAppConnector(BaseConnector):
             ret_val_tokenization = self._generate_new_access_token(action_result)
             if phantom.is_fail(ret_val_tokenization):
                 error_message = action_result.get_message()
-                return RetVal(action_result.get_status(), TOKENIZATION_ERR_MSG.format(error_message))
+                return RetVal(
+                    action_result.get_status(), TOKENIZATION_ERR_MSG.format(error_message)
+                )
 
         if self._access_token:
-            headers = {"headers": {"Authorization": BEARER_STRING.format(self._access_token), "Content-Type": "application/json"}}
+            headers = {
+                "headers": {
+                    "Authorization": BEARER_STRING.format(self._access_token),
+                    "Content-Type": "application/json",
+                }
+            }
             kwargs.update(headers)
 
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         try:
             r = request_func(
@@ -186,7 +223,12 @@ class ProofpointSoarAppConnector(BaseConnector):
                 **kwargs,
             )
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -232,20 +274,31 @@ class ProofpointSoarAppConnector(BaseConnector):
 
         parameters = {"clusterId": param["clusterid"]}
 
-        body = {"action": request_action.split(" ")[0], "attribute": param["attribute"], "operator": param["operator"], "value": param["value"]}
+        body = {
+            "action": request_action.split(" ")[0],
+            "attribute": param["attribute"],
+            "operator": param["operator"],
+            "value": param["value"],
+        }
 
         if param.get("comment"):
             body.update({"comment": param.get("comment")})
 
         # make rest call
-        ret_val, response = self._make_rest_call(url, action_result, method="post", params=parameters, json=body)
+        ret_val, response = self._make_rest_call(
+            url, action_result, method="post", params=parameters, json=body
+        )
 
         if phantom.is_fail(ret_val):
-            return action_result.set_status(phantom.APP_ERROR, f"Error during {request_action} Safe list, response: {response}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error during {request_action} Safe list, response: {response}"
+            )
 
         action_result.add_data(response)
 
-        return action_result.set_status(phantom.APP_SUCCESS, f"{request_action.capitalize()} Safe list correctly")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, f"{request_action.capitalize()} Safe list correctly"
+        )
 
     def _handle_get_block_list_entries(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -260,7 +313,9 @@ class ProofpointSoarAppConnector(BaseConnector):
         ret_val, response = self._make_rest_call(url, action_result, params=parameters)
 
         if phantom.is_fail(ret_val):
-            message = f"Error during Get block list entries endpoint execution, response: {response}"
+            message = (
+                f"Error during Get block list entries endpoint execution, response: {response}"
+            )
             return action_result.set_status(phantom.APP_ERROR, message)
 
         action_result.add_data(response.get("entries"))
@@ -276,20 +331,31 @@ class ProofpointSoarAppConnector(BaseConnector):
 
         parameters = {"clusterId": param["clusterid"]}
 
-        body = {"action": request_action.split(" ")[0], "attribute": param["attribute"], "operator": param["operator"], "value": param["value"]}
+        body = {
+            "action": request_action.split(" ")[0],
+            "attribute": param["attribute"],
+            "operator": param["operator"],
+            "value": param["value"],
+        }
 
         if param.get("comment"):
             body.update({"comment": param.get("comment")})
 
         # make rest call
-        ret_val, response = self._make_rest_call(url, action_result, method="post", params=parameters, json=body)
+        ret_val, response = self._make_rest_call(
+            url, action_result, method="post", params=parameters, json=body
+        )
 
         if phantom.is_fail(ret_val):
-            return action_result.set_status(phantom.APP_ERROR, f"Error during {request_action} Block list, response: {response}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error during {request_action} Block list, response: {response}"
+            )
 
         action_result.add_data(response)
 
-        return action_result.set_status(phantom.APP_SUCCESS, f"{request_action.capitalize()} Block list correctly")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, f"{request_action.capitalize()} Block list correctly"
+        )
 
     def _handle_add_to_safe_list(self, param):
         return self._handle_add_to_delete_from_safe_list(param, "add to")
@@ -347,7 +413,9 @@ class ProofpointSoarAppConnector(BaseConnector):
             try:
                 self._access_token = encryption_helper.decrypt(encrypted_token, self.get_asset_id())
             except Exception:
-                self.debug_print("Unable to decrypt the cached access token; requesting a new token")
+                self.debug_print(
+                    "Unable to decrypt the cached access token; requesting a new token"
+                )
                 self._state.pop("access_token", None)
 
         # get the asset config
@@ -374,7 +442,9 @@ def main():
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
