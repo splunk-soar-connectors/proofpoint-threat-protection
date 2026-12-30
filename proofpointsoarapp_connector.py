@@ -28,7 +28,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
 # Usage of the consts file is recommended
-from proofpointsoarapp_consts import *
+import proofpointsoarapp_consts as consts
 
 
 class RetVal(tuple):
@@ -144,7 +144,7 @@ class ProofpointSoarAppConnector(BaseConnector):
 
         ret_val, resp_json = self._make_rest_call(
             action_result=action_result,
-            url=TOKEN_URL,
+            url=consts.TOKEN_URL,
             data=payload,
             method="post",
             test_connectivity=test_connectivity,
@@ -196,13 +196,13 @@ class ProofpointSoarAppConnector(BaseConnector):
             if phantom.is_fail(ret_val_tokenization):
                 error_message = action_result.get_message()
                 return RetVal(
-                    action_result.get_status(), TOKENIZATION_ERR_MSG.format(error_message)
+                    action_result.get_status(), consts.TOKENIZATION_ERR_MSG.format(error_message)
                 )
 
         if self._access_token:
             headers = {
                 "headers": {
-                    "Authorization": BEARER_STRING.format(self._access_token),
+                    "Authorization": consts.BEARER_STRING.format(self._access_token),
                     "Content-Type": "application/json",
                 }
             }
@@ -250,7 +250,7 @@ class ProofpointSoarAppConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        url = self._base_url + SAFE_LIST_ENTRIES_ENDPOINT
+        url = self._base_url + consts.SAFE_LIST_ENTRIES_ENDPOINT
 
         parameters = {"clusterId": param["clusterid"]}
 
@@ -270,7 +270,7 @@ class ProofpointSoarAppConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        url = self._base_url + SAFE_LIST_ENTRIES_ENDPOINT
+        url = self._base_url + consts.SAFE_LIST_ENTRIES_ENDPOINT
 
         parameters = {"clusterId": param["clusterid"]}
 
@@ -305,7 +305,7 @@ class ProofpointSoarAppConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        url = self._base_url + BLOCK_LIST_ENTRIES_ENDPOINT
+        url = self._base_url + consts.BLOCK_LIST_ENTRIES_ENDPOINT
 
         parameters = {"clusterId": param["clusterid"]}
 
@@ -327,7 +327,7 @@ class ProofpointSoarAppConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        url = self._base_url + BLOCK_LIST_ENTRIES_ENDPOINT
+        url = self._base_url + consts.BLOCK_LIST_ENTRIES_ENDPOINT
 
         parameters = {"clusterId": param["clusterid"]}
 
