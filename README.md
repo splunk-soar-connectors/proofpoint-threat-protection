@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 1.0.3 <br>
 Product Vendor: Proofpoint <br>
 Product Name: Proofpoint Threat Protection API <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 Splunk SOAR app that integrates with the Proofpoint Threat Protection API. It leverage the strengths of Proofpoint's email protection to automate responses to threats and improve our overall security posture
 
