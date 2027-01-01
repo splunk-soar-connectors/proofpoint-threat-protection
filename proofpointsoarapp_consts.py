@@ -1,4 +1,4 @@
-# File: proofpointsoarapp_consts.py
+# This source file is proofpointsoarapp_consts.py.
 #
 # Copyright (c) 2024-2026 Splunk Inc.
 #

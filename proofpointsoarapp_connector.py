@@ -1,4 +1,4 @@
-# File: proofpointsoarapp_connector.py
+# This source file is proofpointsoarapp_connector.py.
 #
 # Copyright (c) 2024-2026 Splunk Inc.
 #
@@ -218,7 +218,6 @@ class ProofpointSoarAppConnector(BaseConnector):
         try:
             r = request_func(
                 url,
-                # auth=(username, password),  # basic authentication
                 verify=config.get("verify_server_cert", True),
                 **kwargs,
             )
